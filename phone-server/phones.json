@@ -65,6 +65,12 @@
       "name": " xx",
       "sect": "CED",
       "tel": "012345679"
+    },
+    {
+      "name": "Praetiwa",
+      "sect": "TCT",
+      "tel": "0629854876",
+      "id": "YXE3_b56wqc"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
