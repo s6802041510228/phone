@@ -23,6 +23,48 @@
       "name": "Nene Royal",
       "sect": "CED",
       "tel": "087-985-3542"
+    },
+    {
+      "name": "pp",
+      "sect": "TCT",
+      "tel": "0620987799",
+      "id": "PDUsXfKhfKs"
+    },
+    {
+      "id": "Q6h_G3ljxi4",
+      "name": "sl",
+      "sect": "CED",
+      "tel": "025842563"
+    },
+    {
+      "id": "MdkOZtUnLuY",
+      "name": "ss",
+      "sect": "TCT",
+      "tel": "0620988888"
+    },
+    {
+      "id": "KzLb8gCa0eQ",
+      "name": "praewa",
+      "sect": "CED",
+      "tel": "0833957642"
+    },
+    {
+      "id": "FE365BSYZcw",
+      "name": "pv",
+      "sect": "TCT",
+      "tel": "0123456789"
+    },
+    {
+      "name": "aa",
+      "sect": "TCT",
+      "tel": "01546985200",
+      "id": "3V7Y-qnMD_o"
+    },
+    {
+      "id": "D0yYmkdNFjw",
+      "name": " xx",
+      "sect": "CED",
+      "tel": "012345679"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

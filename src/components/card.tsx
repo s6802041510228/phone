@@ -1,101 +1,286 @@
-
 import { Link } from "expo-router";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  Alert,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import api from "../utils/crud-api";
 
-export default function Card(props) {
+type Phone = {
+  id: string;
+  name: string;
+  sect: string;
+  tel: string;
+};
 
+type CardProps = {
+  phone: Phone;
+  refresh: () => void;
+};
+
+export default function Card({ phone, refresh }: CardProps) {
+
+  // ลบข้อมูล
   const delPhone = async (id: string) => {
-    console.log("Delete phone with id:", id);
-        try {
-            const res = await api.delete('phones/' + id);
-            props.refresh();
-            console.log(res);
-        } catch(err) {
-            console.log(err);
-        }
-/*
-    Alert.alert(
-      "Are you sure?", // Title
-      "Do you really want to delete this file?", // Message
-      [
-        {
-          //text: "Cancel",
-          //onPress: () => console.log("Cancel Pressed"),
-          //style: "cancel" // Applies default cancel styling (iOS only)
-        },
-        { 
-          text: "Delete", 
-          onPress: () => console.log("Delete Pressed"),
-          style: "destructive" // Applies red text styling (iOS only)
-        }
-      ],
-      { cancelable: true } // Allows closing the popup by tapping outside (Android only)
-    );
-    */
+    try {
+      await api.delete("phones/" + id);
+
+      Alert.alert(
+        "Deleted",
+        "Phone information has been deleted successfully."
+      );
+
+      refresh();
+    } catch (err) {
+      console.log(err);
+
+      Alert.alert(
+        "Error",
+        "Unable to delete phone information."
+      );
+    }
   };
 
-    return (
-        <View style={styles.container} key={props.phone.id}>
-          <View style={styles.text}>
-            <Text style={styles.text}>{props.phone.name}</Text>
-            <Text style={styles.text}>{props.phone.sect}</Text>
-            <Text style={styles.text}>Tel No.: {props.phone.tel}</Text>
-          </View>
-          <View style={{flexDirection: 'row'}}>
-              <Link href={{
-                pathname: "/editPhone",
-                params: { 
-                    id: props.phone.id, 
-                    name:  props.phone.name,
-                    sect: props.phone.sect,
-                    tel: props.phone.tel,
-                  },
-                }}            
-                push style={{backgroundColor: 'yellow', padding: 10,
-                    margin: 5, borderRadius: 5,}}>
-                    <Text style={{
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: 'black',
-                      fontWeight: 'bold',
-                      textAlign: 'center',
-                    }}>Edit</Text>
-            </Link>
-            <TouchableOpacity onPress={()=>delPhone(props.phone.id)}
-               style={{backgroundColor: 'red', padding: 10,
-                    margin: 5, borderRadius: 5,}}>
-                <Text
-                  style={{padding: 5, margin: 5, borderRadius: 5, color: 'white', fontWeight: 'bold', textAlign: 'center',}}>
-                    Delete
-                </Text>
-            </TouchableOpacity>
-          </View>
+  // ยืนยันก่อนลบ
+  const confirmDelete = () => {
+    Alert.alert(
+      "Delete Contact",
+      `Are you sure you want to delete ${phone.name}?`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => delPhone(phone.id),
+        },
+      ],
+      {
+        cancelable: true,
+      }
+    );
+  };
+
+  return (
+    <View style={styles.card}>
+
+      {/* ข้อมูลนักศึกษา */}
+      <View style={styles.infoContainer}>
+
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>
+            {phone.name
+              ? phone.name.charAt(0).toUpperCase()
+              : "?"}
+          </Text>
         </View>
-    )
+
+        <View style={styles.info}>
+          <Text style={styles.name}>
+            {phone.name}
+          </Text>
+
+          <View style={styles.sectionBadge}>
+            <Text style={styles.sectionText}>
+              🎓 {phone.sect}
+            </Text>
+          </View>
+
+          <Text style={styles.tel}>
+            ☎️ {phone.tel}
+          </Text>
+        </View>
+
+      </View>
+
+      {/* เส้นแบ่ง */}
+      <View style={styles.divider} />
+
+      {/* ปุ่ม */}
+      <View style={styles.buttonContainer}>
+
+        {/* Edit */}
+        <Link
+          href={{
+            pathname: "/editPhone",
+            params: {
+              id: phone.id,
+              name: phone.name,
+              sect: phone.sect,
+              tel: phone.tel,
+            },
+          }}
+          push
+          asChild
+        >
+          <TouchableOpacity
+            style={styles.editButton}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.editButtonText}>
+              ✏️ Edit
+            </Text>
+          </TouchableOpacity>
+        </Link>
+
+        {/* Delete */}
+        <TouchableOpacity
+          onPress={confirmDelete}
+          style={styles.deleteButton}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.deleteButtonText}>
+            🗑️ Delete
+          </Text>
+        </TouchableOpacity>
+
+      </View>
+
+    </View>
+  );
 }
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    flexDirection: 'row',
+
+  /* Card */
+  card: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    padding: 18,
+    marginBottom: 14,
+
+    borderWidth: 1,
+    borderColor: "#E6EEE9",
+
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+
+  /* Information */
+  infoContainer: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent:"space-between",
-    borderRadius: 10,
-    padding: 5,
-    marginVertical: 5,
-    marginHorizontal: 20,
-    backgroundColor: '#47F',
   },
-  list: {
-    backgroundColor: '#47F',
-    padding: 10,
-    margin: 5,
-    borderRadius: 10,
-    borderColor: 'red',
-    alignItems: 'center',
+
+  avatar: {
+    width: 58,
+    height: 58,
+    borderRadius: 18,
+
+    backgroundColor: "#DDEDE4",
+
+    alignItems: "center",
+    justifyContent: "center",
+
+    marginRight: 15,
   },
-  text: {
-    color: 'white',
-    fontSize: 18,
-  }
+
+  avatarText: {
+    fontSize: 24,
+    fontWeight: "800",
+    color: "#4F8A70",
+  },
+
+  info: {
+    flex: 1,
+  },
+
+  name: {
+    fontSize: 19,
+    fontWeight: "800",
+    color: "#3F5149",
+    marginBottom: 7,
+  },
+
+  /* Section */
+  sectionBadge: {
+    alignSelf: "flex-start",
+    backgroundColor: "#E8F3ED",
+
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+
+    borderRadius: 8,
+    marginBottom: 7,
+  },
+
+  sectionText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#4F8A70",
+  },
+
+  /* Telephone */
+  tel: {
+    fontSize: 14,
+    color: "#7B8E86",
+  },
+
+  /* Divider */
+  divider: {
+    height: 1,
+    backgroundColor: "#EDF1EF",
+    marginVertical: 15,
+  },
+
+  /* Buttons */
+  buttonContainer: {
+    flexDirection: "row",
+    gap: 10,
+  },
+
+  editButton: {
+    flex: 1,
+    height: 43,
+
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+
+    backgroundColor: "#FFF4E5",
+
+    borderRadius: 11,
+
+    borderWidth: 1,
+    borderColor: "#F2D5A9",
+  },
+
+  editButtonText: {
+    color: "#C47B28",
+    fontSize: 14,
+    fontWeight: "800",
+  },
+
+  deleteButton: {
+    flex: 1,
+    height: 43,
+
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+
+    backgroundColor: "#FDECEC",
+
+    borderRadius: 11,
+
+    borderWidth: 1,
+    borderColor: "#F5C7C7",
+  },
+
+  deleteButtonText: {
+    color: "#D9534F",
+    fontSize: 14,
+    fontWeight: "800",
+  },
+
 });
