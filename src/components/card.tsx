@@ -1,6 +1,7 @@
 import { Link } from "expo-router";
 import {
   Alert,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -21,56 +22,58 @@ type CardProps = {
 };
 
 export default function Card({ phone, refresh }: CardProps) {
-
-  // ลบข้อมูล
   const delPhone = async (id: string) => {
     try {
-      await api.delete("phones/" + id);
-
-      Alert.alert(
-        "Deleted",
-        "Phone information has been deleted successfully."
-      );
-
+      await api.delete(`phones/${id}`);
       refresh();
     } catch (err) {
-      console.log(err);
+      console.log("Delete error:", err);
 
+      if (Platform.OS === "web") {
+        window.alert("Unable to delete phone information.");
+      } else {
+        Alert.alert(
+          "Error",
+          "Unable to delete phone information."
+        );
+      }
+    }
+  };
+
+  const confirmDelete = () => {
+    const message = `Are you sure you want to delete ${phone.name}?`;
+
+    if (Platform.OS === "web") {
+      const confirmed = window.confirm(message);
+
+      if (confirmed) {
+        delPhone(phone.id);
+      }
+    } else {
       Alert.alert(
-        "Error",
-        "Unable to delete phone information."
+        "Delete Contact",
+        message,
+        [
+          {
+            text: "Cancel",
+            style: "cancel",
+          },
+          {
+            text: "Delete",
+            style: "destructive",
+            onPress: () => delPhone(phone.id),
+          },
+        ],
+        {
+          cancelable: true,
+        }
       );
     }
   };
 
-  // ยืนยันก่อนลบ
-  const confirmDelete = () => {
-    Alert.alert(
-      "Delete Contact",
-      `Are you sure you want to delete ${phone.name}?`,
-      [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: () => delPhone(phone.id),
-        },
-      ],
-      {
-        cancelable: true,
-      }
-    );
-  };
-
   return (
     <View style={styles.card}>
-
-      {/* ข้อมูลนักศึกษา */}
       <View style={styles.infoContainer}>
-
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>
             {phone.name
@@ -94,16 +97,11 @@ export default function Card({ phone, refresh }: CardProps) {
             ☎️ {phone.tel}
           </Text>
         </View>
-
       </View>
 
-      {/* เส้นแบ่ง */}
       <View style={styles.divider} />
 
-      {/* ปุ่ม */}
       <View style={styles.buttonContainer}>
-
-        {/* Edit */}
         <Link
           href={{
             pathname: "/editPhone",
@@ -127,7 +125,6 @@ export default function Card({ phone, refresh }: CardProps) {
           </TouchableOpacity>
         </Link>
 
-        {/* Delete */}
         <TouchableOpacity
           onPress={confirmDelete}
           style={styles.deleteButton}
@@ -137,25 +134,19 @@ export default function Card({ phone, refresh }: CardProps) {
             🗑️ Delete
           </Text>
         </TouchableOpacity>
-
       </View>
-
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-
-  /* Card */
   card: {
     backgroundColor: "#FFFFFF",
     borderRadius: 18,
     padding: 18,
     marginBottom: 14,
-
     borderWidth: 1,
     borderColor: "#E6EEE9",
-
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
@@ -166,7 +157,6 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
 
-  /* Information */
   infoContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -176,12 +166,9 @@ const styles = StyleSheet.create({
     width: 58,
     height: 58,
     borderRadius: 18,
-
     backgroundColor: "#DDEDE4",
-
     alignItems: "center",
     justifyContent: "center",
-
     marginRight: 15,
   },
 
@@ -202,14 +189,11 @@ const styles = StyleSheet.create({
     marginBottom: 7,
   },
 
-  /* Section */
   sectionBadge: {
     alignSelf: "flex-start",
     backgroundColor: "#E8F3ED",
-
     paddingHorizontal: 9,
     paddingVertical: 4,
-
     borderRadius: 8,
     marginBottom: 7,
   },
@@ -220,20 +204,17 @@ const styles = StyleSheet.create({
     color: "#4F8A70",
   },
 
-  /* Telephone */
   tel: {
     fontSize: 14,
     color: "#7B8E86",
   },
 
-  /* Divider */
   divider: {
     height: 1,
     backgroundColor: "#EDF1EF",
     marginVertical: 15,
   },
 
-  /* Buttons */
   buttonContainer: {
     flexDirection: "row",
     gap: 10,
@@ -242,15 +223,11 @@ const styles = StyleSheet.create({
   editButton: {
     flex: 1,
     height: 43,
-
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-
     backgroundColor: "#FFF4E5",
-
     borderRadius: 11,
-
     borderWidth: 1,
     borderColor: "#F2D5A9",
   },
@@ -264,15 +241,11 @@ const styles = StyleSheet.create({
   deleteButton: {
     flex: 1,
     height: 43,
-
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-
     backgroundColor: "#FDECEC",
-
     borderRadius: 11,
-
     borderWidth: 1,
     borderColor: "#F5C7C7",
   },
@@ -282,5 +255,4 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "800",
   },
-
 });
