@@ -1,12 +1,6 @@
 {
   "phones": [
     {
-      "name": "Steve Davis",
-      "sect": "CED",
-      "tel": "088-886-9845",
-      "id": "MfxT-wU6kf4"
-    },
-    {
       "name": "John Doe",
       "sect": "TCT",
       "tel": "084-965-4528",
@@ -29,12 +23,6 @@
       "sect": "TCT",
       "tel": "0620987799",
       "id": "PDUsXfKhfKs"
-    },
-    {
-      "id": "Q6h_G3ljxi4",
-      "name": "sl",
-      "sect": "CED",
-      "tel": "025842563"
     },
     {
       "id": "MdkOZtUnLuY",
